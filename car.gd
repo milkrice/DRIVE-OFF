@@ -1,0 +1,28 @@
+extends VehicleBody3D
+
+var max_RPM = 650
+var max_torque = 450
+var turn_speed = 3
+var turn_amount = 0.3
+func _physics_process(delta):
+	$SpringArm3D.position = position
+
+	var dir = Input.get_action_strength("up") - Input.get_action_strength("down")
+	var steering_dir = Input.get_action_strength("left") - Input.get_action_strength("right")
+	
+	var RPM_left = abs($"Back Left".get_rpm())
+	var RPM_right = abs($"Back Right".get_rpm())
+	var RPM = (RPM_left + RPM_right) / 2.0
+	
+	var torque = dir * max_torque * (1.0 - RPM / max_RPM)
+
+	engine_force = torque 
+	steering = lerp(steering, steering_dir * turn_amount, turn_speed * delta)
+	if dir == 0:
+		brake = 2
+
+func _input(event: InputEvent):
+	if Input.is_action_just_pressed("up") or Input.is_action_just_pressed("down"):
+		$SpringArm3D/AudioStreamPlayer3D.play()
+	if Input.is_action_just_released("up"):
+		$SpringArm3D/AudioStreamPlayer3D.stop()
